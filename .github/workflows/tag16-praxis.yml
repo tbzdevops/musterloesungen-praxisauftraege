@@ -1,0 +1,45 @@
+name: Tag 16 — Praxis-Musterlösung
+
+# Belegt, dass die Musterlösung von Tag 16 stimmt:
+#   * verify  — tag16/verify.sh: P2 (alle Testklassen, test_dora.py unverändert) und P3
+#   * rechnen — dora.py rechnet beide Protokolle durch, Bericht in der Zusammenfassung des Laufs
+# dora.py braucht nur die Standardbibliothek, darum gibt es kein pip install.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: P2 und P3 prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest -v
+      - run: bash tag16/verify.sh
+
+  rechnen:
+    name: Beide Teams durchrechnen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Bericht in die Zusammenfassung schreiben
+        run: |
+          for team in kasse katalog; do
+            {
+              echo "## Team ${team^}"
+              echo
+              python dora.py "data/team-$team.csv" --tage 28
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
