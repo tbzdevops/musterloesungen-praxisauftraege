@@ -1,8 +1,8 @@
 name: Tag 16 — Praxis-Musterlösung
 
 # Belegt, dass die Musterlösung von Tag 16 stimmt:
-#   * verify  — tag16/verify.sh: P2 (alle Testklassen, test_dora.py unverändert) und P3
-#   * rechnen — dora.py rechnet beide Protokolle durch, Bericht in der Zusammenfassung des Laufs
+#   * verify  — tag16/verify.sh: P2a (nachgerechnet), P2b (team-shop.csv, Werte) und P3
+#   * rechnen — dora.py rechnet alle Protokolle durch, Bericht in der Zusammenfassung des Laufs
 # dora.py braucht nur die Standardbibliothek, darum gibt es kein pip install.
 
 on:
@@ -22,11 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python -m unittest -v
       - run: bash tag16/verify.sh
 
   rechnen:
-    name: Beide Teams durchrechnen
+    name: Protokolle durchrechnen
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +34,13 @@ jobs:
           python-version: "3.13"
       - name: Bericht in die Zusammenfassung schreiben
         run: |
-          for team in kasse katalog; do
-            {
-              echo "## Team ${team^}"
-              echo
-              python dora.py "data/team-$team.csv" --tage 28
-              echo
-            } >> "$GITHUB_STEP_SUMMARY"
-          done
+          {
+            echo "## P2a: Woche"; echo
+            python dora.py data/woche.csv --tage 7; echo
+            echo "## P2b: Team Shop (bereinigt)"; echo
+            python dora.py data/team-shop.csv --tage 14; echo
+            for team in kasse katalog; do
+              echo "## P3: Team ${team^}"; echo
+              python dora.py "data/team-$team.csv" --tage 28; echo
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

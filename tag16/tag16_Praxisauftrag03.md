@@ -39,4 +39,4 @@ Eine gute Antwort nennt alle vier Teile wie die Massnahme im Projekt: Metrik, F�
 
 ## Bezug zum Spiel
 
-Im Spiel «Release Rush» direkt nach der Praxis erleben die Gruppen denselben Unterschied selbst. Das Spielprotokoll aus Nimbus hat dasselbe CSV-Format und lässt sich mit `python dora.py <export>.csv --tage 42` durchrechnen (sechs Runden = sechs Wochen).
+Im Spiel «Release Rush» vor der Praxis haben die Gruppen denselben Unterschied selbst erlebt. Das Spielprotokoll aus Nimbus hat dasselbe CSV-Format und lässt sich mit `python dora.py <export>.csv --tage 42` durchrechnen (sechs Runden = sechs Wochen).

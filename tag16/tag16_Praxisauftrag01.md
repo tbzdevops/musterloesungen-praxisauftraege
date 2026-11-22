@@ -6,8 +6,8 @@
 
 | Schritt | Ergebnis |
 |---------|----------|
-| Classroom-Auftrag `tag16-praxis` annehmen | Eigenes Repository mit `dora.py`, `test_dora.py`, `data/` und `DOKUMENTATION.md` |
-| Codespace öffnen (**Code** → **Codespaces** → **Create codespace on main**) | Python läuft, `python -m unittest` zeigt 19 Tests, die meisten rot |
+| Classroom-Auftrag `tag16-praxis` annehmen | Eigenes Repository mit `dora.py`, `data/` und `DOKUMENTATION.md` |
+| Codespace öffnen (**Code** → **Codespaces** → **Create codespace on main**) | Python läuft, `python dora.py data/woche.csv --tage 7` zeigt einen Bericht |
 | Nimbus-Board der Gruppe öffnen | Fünf Karten mit den Streitfällen sind sichtbar |
 
 ## P1: Musterlösung
