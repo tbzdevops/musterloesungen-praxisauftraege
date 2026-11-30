@@ -58,7 +58,7 @@ Stand sichtbar ist, den man am Ende des Tages im eigenen Repo haben sollte.
 | Tag 15 | DevSecOps: Snyk (SAST/SCA) und OWASP ZAP (DAST) | [`day_15_solution` → `tag15/`](https://github.com/tbzdevops/musterloesungen-praxisauftraege/tree/day_15_solution/tag15) | ✅ |
 | Tag 16 | Container-Automatisierung: CI-Build, ECR-Push, ECS-Deployment | [`day_16_solution` → `tag16/`](https://github.com/tbzdevops/musterloesungen-praxisauftraege/tree/day_16_solution/tag16) | ✅ |
 | Tag 17 | Hands-on Day 2: Projekt-Workshop, offene Punkte | `day_17_solution` | 🕓 folgt |
-| Tag 18 | Infrastructure as Code mit Terraform | `day_18_solution` | ✅ |
+| Tag 18 | Infrastructure as Code mit Terraform | [`day_18_solution` → `tag18/`](https://github.com/tbzdevops/musterloesungen-praxisauftraege/tree/day_18_solution/| ✅ |
 | Tag 19 | ArgoCD: App-of-Apps, Helm Charts, Sync Policies | `day_19_solution` | 🕓 folgt |
 | Tag 20 | ArgoCD & GitOps auf MicroK8s | `day_20_solution` | 🕓 folgt |
 | Tag 21 | Konsolidierung & Abschluss-Workshop, End-to-End Testing | `day_21_solution` | 🕓 folgt |
