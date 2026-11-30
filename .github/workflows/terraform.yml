@@ -1,0 +1,80 @@
+name: Deploy Kubernetes Cluster via Terraform & Ansible
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  terraform_and_ansible:
+    name: Provision & Setup K8s Cluster
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create SSH Private Key File
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ./id_rsa
+          chmod 600 ./id_rsa
+
+      - name: Create SSH Public Key File
+        run: |
+          echo "${{ secrets.SSH_PUBLIC_KEY }}" > ./id_rsa.pub
+          chmod 644 ./id_rsa.pub
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.0
+
+      - name: Terraform Init
+        working-directory: ./terraform
+        run: terraform init -backend-config=backend.conf
+
+      - name: Terraform Apply
+        working-directory: ./terraform
+        run: terraform apply -auto-approve
+
+      - name: Set up Python for Ansible
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Ansible and AWS collections
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ansible boto3 botocore
+          ansible-galaxy collection install amazon.aws
+
+      - name: Run Ansible Inventory
+        run: |
+          ansible-inventory -i ansible/03amazon.aws_ec2.yml --list
+
+      - name: Wait for VMs to be reachable via SSH
+        run: |
+          ANSIBLE_HOST_KEY_CHECKING=False ansible tag_k8s \
+            -i ansible/03amazon.aws_ec2.yml \
+            -u ubuntu \
+            --private-key ./id_rsa \
+            -m wait_for_connection \
+            -a "delay=5 timeout=300 sleep=5"
+
+      - name: Run Ansible Cluster Setup
+        run: |
+          ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook ansible/cluster-setup.yml -i ansible/03amazon.aws_ec2.yml -u ubuntu --private-key ./id_rsa
+
+      # Umgebung nach Abschluss abbauen, um AWS-Kosten zu vermeiden (bei Bedarf aktivieren):
+      # - name: Terraform Destroy
+      #   if: always()
+      #   working-directory: ./terraform
+      #   run: terraform destroy -auto-approve

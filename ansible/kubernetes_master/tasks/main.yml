@@ -1,0 +1,60 @@
+#- name: Update System-Wide Profile for Kubernetes
+#  ansible.builtin.copy:
+#    dest: /etc/profile.d/kubernetes.sh
+#    content: |
+#      export KUBECONFIG=/etc/kubernetes/admin.conf
+#      export ANSIBLE_USER="root"
+#
+#- name: Replace Docker daemon.json configuration
+#  ansible.builtin.copy:
+#    dest: /etc/docker/daemon.json
+#    content: |
+#      {
+#        "exec-opts": ["native.cgroupdriver=systemd"],
+#        "log-driver": "json-file",
+#        "log-opts": {
+#          "max-size": "100m"
+#        },
+#        "storage-driver": "overlay2"
+#      }
+#
+#- name: Reload systemd configuration
+#  ansible.builtin.command:
+#    cmd: systemctl daemon-reload
+#
+#- name: Restart Docker service
+#  ansible.builtin.service:
+#    name: docker
+#    state: restarted
+
+- name: Update Kubeadm Environment Variable
+  ansible.builtin.command:
+    cmd: sudo sed -i -e '/^\[Service\]/a Environment="KUBELET_EXTRA_ARGS=--fail-swap-on=false"' /usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf
+
+- name: Reload systemd configuration
+  ansible.builtin.command:
+    cmd: systemctl daemon-reload
+
+- name: Restart kubelet service
+  ansible.builtin.service:
+    name: kubelet
+    state: restarted
+
+- name: Pull kubeadm container images
+  ansible.builtin.command:
+    cmd: sudo kubeadm config images pull
+
+- name: Initialize Kubernetes control plane
+  ansible.builtin.shell:
+    cmd: kubeadm init --control-plane-endpoint={{ansible_facts["default_ipv4"]["address"]}} --pod-network-cidr={{ cni_network }} --upload-certs > /kubeadm_output
+    creates: /kubeadm_output
+  become: true
+  changed_when: false 
+
+- name: create .kube directoryi and copy kube config file
+  shell: "{{ item }}"
+  loop:
+    - mkdir -p $HOME/.kube
+    - cp /etc/kubernetes/admin.conf $HOME/.kube/config
+    - chown $(id -u):$(id -g) $HOME/.kube/config     
+

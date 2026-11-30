@@ -1,0 +1,109 @@
+---
+
+- name: Configure Kubernetes all nodes
+  hosts: tag_k8s
+  become: yes
+  tasks:
+    - name: Check if Kubernets is already installed
+      stat:
+        path: /kubernetes_all_nodes_doneflagfile
+      register: flagfile
+    - block:
+      - import_role: 
+         name: kubernetes_all_nodes
+      - file: 
+          path: /kubernetes_all_nodes_doneflagfile
+          state: touch
+      when: not flagfile.stat.exists
+
+- name: Configure Kubernetes Master
+  hosts: tag_masternode
+  become: yes
+  tasks:
+    - name: Check if Master is already installed
+      stat:
+        path: /kubernetes_master_doneflagfile
+      register: flagfile
+    - import_role:
+         name: kubernetes_remove_nodes
+      when: flagfile.stat.exists
+    - block:
+      - import_role:
+          name: kubernetes_master
+  
+      - import_role:
+          name: helm_install
+  
+      - import_role:
+          name: kubernetes_network
+  
+      - file: 
+          path: /kubernetes_master_doneflagfile
+          state: touch
+      when: not flagfile.stat.exists
+
+- name: Generate join commands
+  hosts: tag_masternode
+  become: yes
+  tasks:
+    - import_role:
+        name: kubernetes_genjoincommands
+
+- name: add multi-master node to cluster
+  hosts: tag_join_master_nodes
+  become: yes
+  tasks:
+    - name: Check if node joined already as master
+      stat:
+        path: /kubernetes_join_master_doneflagfile
+      register: flagfile
+    - block:
+      - import_role: 
+         name: kubernetes_join_master
+      - file: 
+          path: /kubernetes_join_master_doneflagfile
+          state: touch
+      when: not flagfile.stat.exists
+   
+
+- name: add worker node to cluster
+  hosts: tag_join_worker_nodes
+  become: yes
+  tasks:
+    - name: Check if node joined already as worker
+      stat:
+        path: /kubernetes_join_worker_doneflagfile
+      register: flagfile
+    - block:
+      - import_role: 
+         name: kubernetes_join_worker
+      - file: 
+          path: /kubernetes_join_worker_doneflagfile
+          state: touch
+      when: not flagfile.stat.exists
+
+- name: Configure and install argocd,k9s,monitoring,nfs storageClass,api-six
+  hosts: tag_masternode
+  become: yes
+  tasks:
+    - name: Check if argoCD is installed
+      stat:
+        path: /kubernetes_apps_doneflagfile
+      register: flagfile
+    - block:
+      - include_role: 
+          name: '{{item}}'
+        loop: 
+          - kubernetes_argoCD
+          - k9s
+          - kubernetes_monitoring
+#          - kubernetes_nfs-storageClass    
+#          - kubernetes_apisix
+      - file: 
+          path: /kubernetes_apps_doneflagfile
+          state: touch
+      when: not flagfile.stat.exists
+    - import_role:
+         name: kubernetes_summary
+      tags: summary
+
